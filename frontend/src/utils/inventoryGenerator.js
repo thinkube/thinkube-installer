@@ -366,7 +366,10 @@ export function generateDynamicInventory() {
     const serverHardware = JSON.parse(sessionStorage.getItem('serverHardware') || '[]')
     const hwInfo = serverHardware.find(s => s.hostname === server.hostname)
     
-    if (hwInfo && hwInfo.hardware && hwInfo.hardware.gpu_detected) {
+    // A GPU older than Volta is not a Thinkube GPU: the node stays out of
+    // baremetal_gpus, and the GPU operator deploy disables the operator on it.
+    if (hwInfo && hwInfo.hardware && hwInfo.hardware.gpu_detected &&
+        hwInfo.hardware.driver_status !== 'unsupported_gpu') {
       // Store GPU info for the inventory
       const gpuInfo = {
         gpu_detected: true,

@@ -29,9 +29,10 @@ const baseConfig = {
   gitAuthorEmail: 'alex@example.org',
 }
 
-function setUpBrowserState(config) {
+function setUpBrowserState(config, serverHardware = []) {
   globalThis.localStorage = memoryStorage({ 'thinkube-config': JSON.stringify(config) })
   globalThis.sessionStorage = memoryStorage({
+    serverHardware: JSON.stringify(serverHardware),
     networkConfiguration: JSON.stringify({
       networkConfig: { cidr: '192.168.1.0/24', gateway: '192.168.1.1' },
       physicalServers: [{ hostname: 'node1', ip: '192.168.1.10' }],
@@ -72,6 +73,22 @@ test('does not construct an admin@<domain> email', () => {
 
   assert.ok(!yamlText.includes('admin@example.org'))
   assert.equal(parse(yamlText).all.vars.admin_email, undefined)
+})
+
+test('lists a node with a supported GPU in baremetal_gpus', () => {
+  setUpBrowserState(baseConfig, [{ hostname: 'node1', hardware: {
+    gpu_detected: true, gpu_count: 2, gpu_model: '2x NVIDIA GeForce RTX 3090', driver_status: 'compatible' } }])
+  const parsed = parse(inventoryToYAML(generateDynamicInventory()))
+
+  assert.deepEqual(parsed.all.children.baremetal_gpus.hosts.node1, { gpu_count: 2, gpu_model: '2x NVIDIA GeForce RTX 3090' })
+})
+
+test('leaves a node with a GPU older than Volta out of baremetal_gpus', () => {
+  setUpBrowserState(baseConfig, [{ hostname: 'node1', hardware: {
+    gpu_detected: true, gpu_count: 1, gpu_model: 'NVIDIA GeForce GTX 1080 Ti', driver_status: 'unsupported_gpu' } }])
+  const parsed = parse(inventoryToYAML(generateDynamicInventory()))
+
+  assert.equal(parsed.all.children.baremetal_gpus.hosts?.node1, undefined)
 })
 
 test('stops when the git author name is missing', () => {
