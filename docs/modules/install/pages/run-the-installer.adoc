@@ -46,7 +46,7 @@ The installer verifies that it can reach every selected server, then configures 
 
 == 6. Hardware detection
 
-For each server the installer reads CPU cores, memory, disk and GPUs, and sums them in a capacity summary. It also reads the NVIDIA driver on each server with a GPU. The driver must be version 580.0 or newer. An older driver is reported as outdated and the installer offers to install a compatible one. A GPU older than the Volta generation is reported as unsupported. If no server has a usable GPU you can continue without a GPU, or stop.
+For each server the installer reads CPU cores, memory, disk and GPUs, and sums them in a capacity summary. It also reads the NVIDIA driver on each server with a GPU. The driver must be version 580.0 or newer. An older driver is reported as outdated: update it on that server before you continue. A server with no driver gets the driver Ubuntu recommends during the install. A GPU older than the Volta generation is reported as unsupported. If no server has a usable GPU you can continue without a GPU, or stop.
 
 == 7. Role assignment
 

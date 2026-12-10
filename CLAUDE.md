@@ -91,7 +91,6 @@ Modular FastAPI application:
 - `app/services/` - Business logic:
   - `ansible_environment.py` - `AnsibleEnvironment` singleton: manages venv at `~/.thinkube-installer/ansible-venv/`, clones thinkube repo to `/tmp/thinkube-installer/`
   - `ansible_executor.py` - Executes playbooks with progress tracking
-  - `driver_installer.py` - GPU driver installation
 - `app/core/discovery.py` - Network discovery and SSH connectivity verification
 
 ### Frontend (`frontend/src/`)

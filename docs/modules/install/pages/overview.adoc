@@ -23,7 +23,7 @@ Go through both lists. Each line links to the page with the details.
 | A physical machine, not a virtual one, with at least 16 CPU cores and 64 GB of memory, running Ubuntu Server 24.04. The installer refuses a smaller machine. See xref:node-setup.adoc[Prepare your machines].
 
 | GPU machines
-| An NVIDIA GPU of the Volta generation or newer, with driver 580 or newer. The installer offers to install the driver when it is missing or older.
+| An NVIDIA GPU of the Volta generation or newer, with driver 580 or newer. A machine with no driver gets one during the install; an older driver must be updated before you install.
 
 | A DGX Spark
 | Add it as a worker, with another machine as the control plane, so the Spark's memory stays free for models.

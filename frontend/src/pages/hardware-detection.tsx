@@ -430,8 +430,8 @@ export default function HardwareDetection() {
                 <ul className="text-sm text-muted-foreground ml-4 space-y-1">
                   {missingDriverServers.map((server) => (
                     <li key={server.ip}>
-                      {server.hostname} - Driver 580.95.05 will be installed
-                      automatically
+                      {server.hostname} - the NVIDIA driver Ubuntu recommends will
+                      be installed
                     </li>
                   ))}
                 </ul>
