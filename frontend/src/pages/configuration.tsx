@@ -31,6 +31,7 @@ interface ConfigData {
   githubToken: string
   gitAuthorName: string
   gitAuthorEmail: string
+  timeZone: string
   hfToken: string
 }
 
@@ -40,8 +41,13 @@ interface ValidationErrors {
   cloudflareToken: string
   githubToken: string
   gitAuthorEmail: string
+  timeZone: string
   hfToken: string
 }
+
+// The time zone of this computer, offered as the starting value of the field
+const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+const knownTimeZones: string[] = Intl.supportedValuesOf('timeZone')
 
 export default function Configuration() {
   const navigate = useNavigate()
@@ -53,6 +59,7 @@ export default function Configuration() {
     githubToken: '',
     gitAuthorName: '',
     gitAuthorEmail: '',
+    timeZone: localTimeZone,
     hfToken: ''
   })
 
@@ -62,6 +69,7 @@ export default function Configuration() {
     cloudflareToken: '',
     githubToken: '',
     gitAuthorEmail: '',
+    timeZone: '',
     hfToken: ''
   })
 
@@ -107,6 +115,7 @@ export default function Configuration() {
             ...(parsed.clusterName && { clusterName: parsed.clusterName }),
             ...(parsed.gitAuthorName && { gitAuthorName: parsed.gitAuthorName }),
             ...(parsed.gitAuthorEmail && { gitAuthorEmail: parsed.gitAuthorEmail }),
+            ...(parsed.timeZone && { timeZone: parsed.timeZone }),
           }))
         } catch (e) {
           // Ignore parse errors
@@ -149,6 +158,16 @@ export default function Configuration() {
     }
   }, [config.gitAuthorEmail])
 
+  // Validate time zone: an IANA name this computer knows
+  useEffect(() => {
+    const zone = config.timeZone.trim()
+    if (zone && !knownTimeZones.includes(zone) && zone !== localTimeZone) {
+      setErrors(prev => ({ ...prev, timeZone: 'Unknown time zone; use a name such as Europe/Madrid' }))
+    } else {
+      setErrors(prev => ({ ...prev, timeZone: '' }))
+    }
+  }, [config.timeZone])
+
   // Reset Cloudflare verification when token or domain changes
   useEffect(() => {
     setCloudflareVerified(false)
@@ -175,9 +194,11 @@ export default function Configuration() {
       config.githubToken &&
       config.gitAuthorName.trim() &&
       config.gitAuthorEmail.trim() &&
+      config.timeZone.trim() &&
       !errors.clusterName &&
       !errors.domainName &&
-      !errors.gitAuthorEmail
+      !errors.gitAuthorEmail &&
+      !errors.timeZone
     )
   }, [config, errors])
 
@@ -355,6 +376,7 @@ export default function Configuration() {
       domainName: config.domainName,
       gitAuthorName: config.gitAuthorName.trim(),
       gitAuthorEmail: config.gitAuthorEmail.trim(),
+      timeZone: config.timeZone.trim(),
       sudoPassword: sudoPassword,
       systemUsername: systemUsername,
     }
@@ -426,6 +448,29 @@ export default function Configuration() {
                 />
                 {errors.domainName && (
                   <p className="text-xs text-destructive">{errors.domainName}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <TkLabel htmlFor="timeZone">Time Zone</TkLabel>
+                  <span className="text-xs text-muted-foreground">The clock of your development environment</span>
+                </div>
+                <TkInput
+                  id="timeZone"
+                  type="text"
+                  placeholder="Europe/Madrid"
+                  list="timeZoneNames"
+                  value={config.timeZone}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfig({ ...config, timeZone: e.target.value })}
+                  className={cn(errors.timeZone && "border-destructive")}
+                  required
+                />
+                <datalist id="timeZoneNames">
+                  {knownTimeZones.map(zone => <option key={zone} value={zone} />)}
+                </datalist>
+                {errors.timeZone && (
+                  <p className="text-xs text-destructive">{errors.timeZone}</p>
                 )}
               </div>
 

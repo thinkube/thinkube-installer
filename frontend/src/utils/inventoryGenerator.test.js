@@ -27,6 +27,7 @@ const baseConfig = {
   tailscaleApiToken: 'tskey-api',
   gitAuthorName: 'Alejandro Martínez Corriá',
   gitAuthorEmail: 'alex@example.org',
+  timeZone: 'Europe/Madrid',
 }
 
 function setUpBrowserState(config, serverHardware = []) {
@@ -57,6 +58,20 @@ test('writes the git author name and email into the inventory as valid YAML', ()
   assert.equal(parsed.all.vars.git_author_name, 'Alejandro Martínez Corriá')
   assert.equal(parsed.all.vars.git_author_email, 'alex@example.org')
   assert.equal(parsed.all.vars.ansible_become_pass, "{{ lookup('env', 'ANSIBLE_BECOME_PASSWORD') }}")
+})
+
+test('writes the time zone into the inventory', () => {
+  setUpBrowserState(baseConfig)
+  const parsed = parse(inventoryToYAML(generateDynamicInventory()))
+
+  assert.equal(parsed.all.vars.time_zone, 'Europe/Madrid')
+})
+
+test('refuses a configuration without a time zone', () => {
+  const { timeZone, ...withoutTimeZone } = baseConfig
+  setUpBrowserState(withoutTimeZone)
+
+  assert.throws(() => generateDynamicInventory(), /time zone is required/)
 })
 
 test('escapes quotes and backslashes in the author name', () => {

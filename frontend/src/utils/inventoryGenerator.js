@@ -50,6 +50,10 @@ export function generateDynamicInventory() {
   if (!config.gitAuthorEmail) {
     throw new Error('Your email for git commits is required. Enter it on the configuration screen.')
   }
+
+  if (!config.timeZone) {
+    throw new Error('Your time zone is required. Enter it on the configuration screen.')
+  }
   
   // Overlay provider credential validation
   const overlayProvider = config.overlayProvider
@@ -134,7 +138,10 @@ export function generateDynamicInventory() {
 
         // Identity of the person installing Thinkube, used as the git commit author
         git_author_name: config.gitAuthorName,
-        git_author_email: config.gitAuthorEmail
+        git_author_email: config.gitAuthorEmail,
+
+        // Time zone of the person installing Thinkube, for the clock of code-server
+        time_zone: config.timeZone
       },
       children: {
         // Architecture groups
